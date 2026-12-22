@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ChordProPreview } from '@chord-maker/ui';
 import { parseChordPro, type ParseResult } from '../api';
 
 const DEFAULT_CONTENT = `{title: 讓我留在你身邊}
@@ -16,90 +17,98 @@ export function ChordProPage() {
   const [result, setResult] = useState<ParseResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [transpose, setTranspose] = useState(0);
 
-  const handleParse = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await parseChordPro(content);
-      setResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '發生錯誤');
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (!content.trim()) {
+      setResult(null);
+      return;
     }
-  };
+    let cancelled = false;
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const data = await parseChordPro(content, { transpose });
+        if (!cancelled) {
+          setResult(data);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : '發生錯誤');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [content, transpose]);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 p-6">
+    <div className="p-6">
       <div className="max-w-4xl mx-auto space-y-6">
-
-        {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold text-white">🎸 Chord Maker</h1>
-          <p className="text-gray-400 mt-1">輸入 ChordPro 格式，產生吉他譜</p>
+          <h1 className="text-3xl font-bold">ChordPro 解析工具</h1>
+          <p className="text-base-content/60 mt-1">輸入 ChordPro 格式，產生吉他譜</p>
         </div>
 
-        {/* Input */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-300">ChordPro 內容</label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={10}
-            className="w-full rounded-lg bg-gray-900 border border-gray-700 text-gray-100 font-mono text-sm p-4 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
-            placeholder="{title: 歌名}&#10;{key: C}&#10;&#10;[C]歌詞[Am]歌詞"
-          />
+        <div className="card bg-base-100">
+          <div className="card-body space-y-3">
+            <label className="fieldset-legend">ChordPro 內容</label>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              rows={10}
+              className="textarea w-full font-mono text-sm"
+              placeholder={`{title: 歌名}\n{key: C}\n\n[C]歌詞[Am]歌詞`}
+            />
+            <div className="flex items-center gap-2">
+              <span className="text-sm">轉調</span>
+              <button
+                className="btn btn-sm"
+                onClick={() => setTranspose((value) => Math.max(-12, value - 1))}
+              >
+                −
+              </button>
+              <span className="min-w-12 text-center font-mono">
+                {result?.key ?? (transpose > 0 ? `+${transpose}` : transpose)}
+              </span>
+              <button
+                className="btn btn-sm"
+                onClick={() => setTranspose((value) => Math.min(12, value + 1))}
+              >
+                +
+              </button>
+              {loading && <span className="text-sm text-base-content/50">解析中...</span>}
+            </div>
+          </div>
         </div>
 
-        {/* Button */}
-        <button
-          onClick={handleParse}
-          disabled={loading || !content.trim()}
-          className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white font-medium rounded-lg transition-colors"
-        >
-          {loading ? '解析中...' : '解析吉他譜'}
-        </button>
-
-        {/* Error */}
         {error && (
-          <div className="rounded-lg bg-red-900/40 border border-red-700 text-red-300 px-4 py-3">
-            {error}
+          <div className="alert alert-error">
+            <span>{error}</span>
           </div>
         )}
 
-        {/* Result */}
         {result && (
-          <div className="space-y-4">
-
-            {/* Metadata */}
-            <div className="flex flex-wrap gap-3">
-              {result.title && (
-                <span className="px-3 py-1 bg-blue-900/50 border border-blue-700 rounded-full text-sm text-blue-300">
-                  🎵 {result.title}
-                </span>
-              )}
-              {result.artist && (
-                <span className="px-3 py-1 bg-purple-900/50 border border-purple-700 rounded-full text-sm text-purple-300">
-                  🎤 {result.artist}
-                </span>
-              )}
-              {result.key && (
-                <span className="px-3 py-1 bg-green-900/50 border border-green-700 rounded-full text-sm text-green-300">
-                  🎼 調性：{result.key}
-                </span>
-              )}
+          <div className="card bg-base-100">
+            <div className="card-body space-y-4">
+              <div className="flex flex-wrap gap-3">
+                {result.title && (
+                  <span className="badge badge-primary">{result.title}</span>
+                )}
+                {result.artist && (
+                  <span className="badge badge-secondary">{result.artist}</span>
+                )}
+                {result.key && (
+                  <span className="badge badge-accent">調性：{result.key}</span>
+                )}
+              </div>
+              <ChordProPreview preview={result} />
             </div>
-
-            {/* Chord Sheet */}
-            <div className="rounded-lg bg-gray-900 border border-gray-700 p-6">
-              <h2 className="text-sm font-medium text-gray-400 mb-4">吉他譜</h2>
-              <div
-                className="chord-sheet font-mono text-base leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: result.html }}
-              />
-            </div>
-
           </div>
         )}
       </div>
