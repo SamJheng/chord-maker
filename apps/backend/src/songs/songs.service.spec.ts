@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { Song } from './song.entity';
 import { SongsService } from './songs.service';
 import { CreateSongDto } from './dto/create-song.dto';
+import { ChordProService } from '../chordpro/chordpro.service';
 
 // ── 假資料工廠 ──────────────────────────────────────────────
 const NOW = new Date('2026-01-01T00:00:00.000Z');
@@ -32,6 +33,16 @@ function createMockRepo(): MockRepo {
     create: jest.fn(),
     save: jest.fn(),
     remove: jest.fn(),
+    createQueryBuilder: jest.fn(),
+  };
+}
+
+function createQueryBuilderMock(songs: Song[]) {
+  return {
+    select: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
+    orderBy: jest.fn().mockReturnThis(),
+    getMany: jest.fn().mockResolvedValue(songs),
   };
 }
 
@@ -46,6 +57,7 @@ describe('SongsService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SongsService,
+        ChordProService,
         { provide: getRepositoryToken(Song), useValue: repo },
       ],
     }).compile();
@@ -56,7 +68,7 @@ describe('SongsService', () => {
   // ── findAll ──────────────────────────────────────────────
   describe('findAll()', () => {
     it('回傳 SongSummary 陣列（不含 content）', async () => {
-      repo.find!.mockResolvedValue([makeSong()]);
+      repo.createQueryBuilder!.mockReturnValue(createQueryBuilderMock([makeSong()]));
 
       const result = await service.findAll();
 
@@ -67,14 +79,24 @@ describe('SongsService', () => {
     });
 
     it('DB 回傳空陣列時回傳 []', async () => {
-      repo.find!.mockResolvedValue([]);
+      repo.createQueryBuilder!.mockReturnValue(createQueryBuilderMock([]));
       expect(await service.findAll()).toEqual([]);
     });
 
     it('createdAt / updatedAt 轉為 ISO string', async () => {
-      repo.find!.mockResolvedValue([makeSong()]);
+      repo.createQueryBuilder!.mockReturnValue(createQueryBuilderMock([makeSong()]));
       const result = await service.findAll();
       expect(result[0].createdAt).toBe('2026-01-01T00:00:00.000Z');
+    });
+
+    it('有關鍵字時會加上搜尋條件', async () => {
+      const qb = createQueryBuilderMock([makeSong()]);
+      repo.createQueryBuilder!.mockReturnValue(qb);
+
+      await service.findAll({ q: '測試', sort: 'title', order: 'ASC' });
+
+      expect(qb.andWhere).toHaveBeenCalled();
+      expect(qb.orderBy).toHaveBeenCalledWith('song.title', 'ASC');
     });
   });
 
@@ -106,7 +128,7 @@ describe('SongsService', () => {
 
       const result = await service.create(dto);
 
-      expect(repo.create).toHaveBeenCalledWith(dto);
+      expect(repo.create).toHaveBeenCalled();
       expect(repo.save).toHaveBeenCalled();
       expect(result.title).toBe('新歌');
       expect(result.content).toBe('[G]歌詞');

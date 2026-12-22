@@ -28,3 +28,23 @@ export interface Song extends CreateSongDto, Timestamps {
 
 /** 列表用精簡物件（不含完整內容） */
 export type SongSummary = Omit<Song, 'content'>;
+
+export const SONG_SORT_FIELDS = [
+  'createdAt',
+  'updatedAt',
+  'title',
+  'artist',
+  'key',
+  'bpm',
+] as const;
+
+export type SongSortField = (typeof SONG_SORT_FIELDS)[number];
+export type SongSortOrder = 'ASC' | 'DESC';
+
+/** 列表查詢參數 */
+export interface ListSongsQuery {
+  /** 搜尋標題、歌手、調性、內容 */
+  q?: string;
+  sort?: SongSortField;
+  order?: SongSortOrder;
+}

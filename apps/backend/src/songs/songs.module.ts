@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ChordProModule } from '../chordpro/chordpro.module';
 import { Song } from './song.entity';
 import { SongsController } from './songs.controller';
 import { SongsService } from './songs.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Song])],
+  imports: [TypeOrmModule.forFeature([Song]), ChordProModule],
   controllers: [SongsController],
   providers: [SongsService],
   exports: [SongsService],

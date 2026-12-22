@@ -9,19 +9,21 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { SongsService } from './songs.service';
 import { CreateSongDto } from './dto/create-song.dto';
 import { UpdateSongDto } from './dto/update-song.dto';
+import { ListSongsQueryDto } from './dto/list-songs-query.dto';
 
 @Controller('songs')
 export class SongsController {
   constructor(private readonly songsService: SongsService) {}
 
-  /** GET /api/songs — 列出所有歌譜 */
+  /** GET /api/songs — 列出歌譜，可搜尋與排序 */
   @Get()
-  findAll() {
-    return this.songsService.findAll();
+  findAll(@Query() query: ListSongsQueryDto) {
+    return this.songsService.findAll(query);
   }
 
   /** GET /api/songs/:id — 取得單首歌譜 */

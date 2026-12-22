@@ -107,6 +107,15 @@ describe('Songs CRUD API', () => {
 
       expect(ids).toContain(song.id);
     });
+
+    it('可用 q 搜尋標題', async () => {
+      const res = await axios.get<SongSummary[]>('/api/songs', {
+        params: { q: song.title },
+      });
+      const ids = res.data.map((s) => s.id);
+
+      expect(ids).toContain(song.id);
+    });
   });
 
   // ── GET /api/songs/:id ─────────────────────────────────────
