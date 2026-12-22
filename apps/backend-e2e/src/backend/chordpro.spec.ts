@@ -41,4 +41,16 @@ describe('POST /api/chordpro/parse', () => {
       response: { status: 400 },
     });
   });
+
+  it('should transpose chords and include default definitions', async () => {
+    const res = await axios.post('/api/chordpro/parse', {
+      content: SAMPLE_CHORDPRO,
+      transpose: 2,
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.data.originalKey).toBe('C');
+    expect(res.data.key).toBe('D');
+    expect(res.data.definitions.length).toBeGreaterThan(0);
+  });
 });

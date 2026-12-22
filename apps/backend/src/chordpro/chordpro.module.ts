@@ -5,5 +5,6 @@ import { ChordProService } from './chordpro.service';
 @Module({
   controllers: [ChordProController],
   providers: [ChordProService],
+  exports: [ChordProService],
 })
 export class ChordProModule {}
