@@ -1,19 +1,53 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChordProPreview } from '@chord-maker/ui';
 import { useSongEditor } from '../hooks/useSongEditor';
 import { useSongPdfExport } from '../hooks/useSongPdfExport';
+import {
+  chordProFilename,
+  downloadTextFile,
+  readTextFile,
+  titleFromFilename,
+} from '../utils/songFiles';
 
 export function SongEditorPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { form, setField, preview, previewPending, loading, saving, error, save } = useSongEditor(id);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const {
+    form,
+    setField,
+    preview,
+    previewPending,
+    previewError,
+    loading,
+    saving,
+    error,
+    dirty,
+    save,
+  } = useSongEditor(id);
   const { exporting, exportError, exportPdf } = useSongPdfExport();
 
   const isEdit = Boolean(id);
 
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirty) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  const leaveEditor = () => {
+    if (dirty && !window.confirm('尚有未儲存的變更，確定要離開嗎？')) return;
+    navigate(id ? `/songs/${id}` : '/songs');
+  };
+
   const handleSave = async () => {
     const result = await save();
-    if (result) navigate('/songs');
+    if (result) navigate(`/songs/${result.id}`);
   };
 
   const handleExport = () => {
@@ -27,47 +61,72 @@ export function SongEditorPage() {
     });
   };
 
+  const handleImport = async (file: File) => {
+    const content = await readTextFile(file);
+    setField('content', content);
+    if (!form.title.trim()) {
+      setField('title', titleFromFilename(file.name));
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-base-200 flex items-center justify-center">
+      <div className="flex items-center justify-center py-24">
         <span className="loading loading-spinner loading-lg" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-base-200 p-6">
+    <div className="p-6">
       <div className="max-w-7xl mx-auto space-y-4">
-
-        {/* Header */}
-        <div className="flex items-center gap-4">
-          <button className="btn btn-ghost btn-sm" onClick={() => navigate('/songs')}>
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="btn btn-ghost btn-sm" onClick={leaveEditor}>
             ← 返回
           </button>
           <h1 className="text-2xl font-bold flex-1">
             {isEdit ? '編輯歌譜' : '新增歌譜'}
           </h1>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".cho,.chopro,.crd,.pro,.txt,text/plain"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void handleImport(file);
+              e.target.value = '';
+            }}
+          />
+          <button
+            className="btn btn-outline"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            匯入檔案
+          </button>
+          <button
+            className="btn btn-outline"
+            onClick={() => downloadTextFile(chordProFilename(form.title), form.content)}
+            disabled={!form.content.trim()}
+          >
+            匯出 ChordPro
+          </button>
           <button
             className="btn btn-outline"
             onClick={handleExport}
             disabled={!preview || previewPending || exporting}
           >
-            {exporting
-              ? <><span className="loading loading-spinner loading-xs" /> 匯出中...</>
-              : '📄 匯出 PDF'}
+            {exporting ? '匯出中...' : '匯出 PDF'}
           </button>
           <button
             className="btn btn-primary"
             onClick={handleSave}
             disabled={saving || !form.title.trim() || !form.content.trim()}
           >
-            {saving
-              ? <><span className="loading loading-spinner loading-xs" /> 儲存中...</>
-              : '💾 儲存'}
+            {saving ? '儲存中...' : '儲存'}
           </button>
         </div>
 
-        {/* Error */}
         {error && (
           <div className="alert alert-error">
             <span>{error}</span>
@@ -80,10 +139,7 @@ export function SongEditorPage() {
           </div>
         )}
 
-        {/* Main: 左欄表單 + 右欄預覽 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-          {/* 左欄：表單 */}
           <div className="card bg-base-100">
             <div className="card-body space-y-4">
               <h2 className="card-title text-base">基本資訊</h2>
@@ -150,21 +206,28 @@ export function SongEditorPage() {
             </div>
           </div>
 
-          {/* 右欄：即時預覽 */}
           <div className="card bg-base-100">
             <div className="card-body">
               <h2 className="card-title text-base">即時預覽</h2>
 
-              {!preview && (
+              {previewPending && (
+                <p className="text-sm text-base-content/50">解析中...</p>
+              )}
+
+              {previewError && (
+                <div className="alert alert-error">
+                  <span>{previewError}</span>
+                </div>
+              )}
+
+              {!preview && !previewError && (
                 <div className="flex flex-col items-center justify-center h-64 text-base-content/40 text-sm">
-                  <p className="text-3xl mb-2">🎵</p>
                   <p>輸入 ChordPro 內容即可預覽</p>
                 </div>
               )}
 
               {preview && (
                 <div className="space-y-4">
-                  {/* Metadata badges */}
                   <div className="flex flex-wrap gap-2">
                     {preview.title && (
                       <span className="badge badge-primary">{preview.title}</span>
@@ -173,8 +236,11 @@ export function SongEditorPage() {
                       <span className="badge badge-secondary">{preview.artist}</span>
                     )}
                     {preview.key && (
-                      <span className="badge badge-accent">🎼 {preview.key}</span>
+                      <span className="badge badge-accent">{preview.key}</span>
                     )}
+                    {preview.capo ? (
+                      <span className="badge badge-ghost">Capo {preview.capo}</span>
+                    ) : null}
                   </div>
 
                   <ChordProPreview preview={preview} />
@@ -182,7 +248,6 @@ export function SongEditorPage() {
               )}
             </div>
           </div>
-
         </div>
       </div>
     </div>
