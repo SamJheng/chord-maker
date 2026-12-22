@@ -3,6 +3,7 @@ import type { SongSummary } from 'shared';
 import { getSong } from '../api/songs.api';
 import { parseChordPro, type ParseResult } from '../api/chordpro.api';
 import { ChordProPreview } from '@chord-maker/ui';
+import { useSongPdfExport } from '../hooks/useSongPdfExport';
 
 interface Props {
   song: SongSummary | null;
@@ -13,18 +14,25 @@ export function SongPreviewModal({ song, onClose }: Props) {
   const [preview, setPreview] = useState<ParseResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { exporting, exportError, exportPdf, setExportError } = useSongPdfExport();
 
   // 載入並解析歌譜
   useEffect(() => {
-    if (!song) { setPreview(null); setError(null); return; }
+    if (!song) {
+      setPreview(null);
+      setError(null);
+      setExportError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
+    setExportError(null);
     getSong(song.id)
       .then((full) => parseChordPro(full.content))
       .then(setPreview)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [song]);
+  }, [song, setExportError]);
 
   // ESC 鍵關閉
   useEffect(() => {
@@ -34,6 +42,17 @@ export function SongPreviewModal({ song, onClose }: Props) {
   }, [song, onClose]);
 
   if (!song) return null;
+
+  const handleExport = () => {
+    if (!preview) return;
+    void exportPdf({
+      title: song.title,
+      artist: song.artist,
+      key: song.key,
+      bpm: song.bpm,
+      preview,
+    });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -59,9 +78,20 @@ export function SongPreviewModal({ song, onClose }: Props) {
               )}
             </div>
           </div>
-          <button className="btn btn-sm btn-circle btn-ghost ml-4" onClick={onClose}>
-            ✕
-          </button>
+          <div className="flex items-center gap-2 ml-4 shrink-0">
+            <button
+              className="btn btn-sm btn-outline"
+              onClick={handleExport}
+              disabled={loading || Boolean(error) || !preview || exporting}
+            >
+              {exporting
+                ? <><span className="loading loading-spinner loading-xs" /> 匯出中...</>
+                : '📄 匯出 PDF'}
+            </button>
+            <button className="btn btn-sm btn-circle btn-ghost" onClick={onClose}>
+              ✕
+            </button>
+          </div>
         </div>
 
         {/* Body */}
@@ -75,6 +105,12 @@ export function SongPreviewModal({ song, onClose }: Props) {
           {error && (
             <div className="alert alert-error">
               <span>{error}</span>
+            </div>
+          )}
+
+          {exportError && (
+            <div className="alert alert-error mb-4">
+              <span>{exportError}</span>
             </div>
           )}
 

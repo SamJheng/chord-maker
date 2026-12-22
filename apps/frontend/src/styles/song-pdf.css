@@ -1,0 +1,108 @@
+/* PDF 匯出專用樣式：獨立於 FlyonUI / Tailwind，避免 html2canvas 無法解析 oklch */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #111111;
+}
+
+.chord-sheet .row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.chord-sheet .column {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.chord-sheet .chord {
+  color: #1d4ed8;
+  font-weight: 600;
+  min-height: 1.4rem;
+  white-space: pre;
+}
+
+.chord-sheet .lyrics {
+  color: #111111;
+  white-space: pre;
+}
+
+.chord-sheet .paragraph {
+  margin-bottom: 1.5rem;
+}
+
+.song-pdf-document {
+  width: 794px;
+  box-sizing: border-box;
+  padding: 40px 48px 48px;
+  background: #ffffff;
+  color: #111111;
+  font-family: system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC',
+    'Microsoft JhengHei', sans-serif;
+}
+
+.song-pdf-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.song-pdf-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.song-pdf-header p {
+  margin: 0.45rem 0 0;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.song-pdf-diagrams {
+  margin-bottom: 1.5rem;
+}
+
+.song-pdf-diagrams h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.song-pdf-diagram-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.song-pdf-document .chord-sheet h1.title,
+.song-pdf-document h1.title {
+  display: none;
+}
+
+.song-pdf-sheet {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.song-pdf-document .chord-sheet .comment,
+.song-pdf-document .comment,
+.song-pdf-document .chord-sheet h3 {
+  color: #4b5563;
+  font-style: italic;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.song-pdf-document .chord-sheet .label,
+.song-pdf-document .label {
+  color: #1f2937;
+  font-weight: 700;
+  margin: 0.85rem 0 0.35rem;
+}

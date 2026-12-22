@@ -1,17 +1,30 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChordProPreview } from '@chord-maker/ui';
 import { useSongEditor } from '../hooks/useSongEditor';
+import { useSongPdfExport } from '../hooks/useSongPdfExport';
 
 export function SongEditorPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { form, setField, preview, loading, saving, error, save } = useSongEditor(id);
+  const { form, setField, preview, previewPending, loading, saving, error, save } = useSongEditor(id);
+  const { exporting, exportError, exportPdf } = useSongPdfExport();
 
   const isEdit = Boolean(id);
 
   const handleSave = async () => {
     const result = await save();
     if (result) navigate('/songs');
+  };
+
+  const handleExport = () => {
+    if (!preview) return;
+    void exportPdf({
+      title: form.title,
+      artist: form.artist,
+      key: form.key,
+      bpm: form.bpm,
+      preview,
+    });
   };
 
   if (loading) {
@@ -35,6 +48,15 @@ export function SongEditorPage() {
             {isEdit ? '編輯歌譜' : '新增歌譜'}
           </h1>
           <button
+            className="btn btn-outline"
+            onClick={handleExport}
+            disabled={!preview || previewPending || exporting}
+          >
+            {exporting
+              ? <><span className="loading loading-spinner loading-xs" /> 匯出中...</>
+              : '📄 匯出 PDF'}
+          </button>
+          <button
             className="btn btn-primary"
             onClick={handleSave}
             disabled={saving || !form.title.trim() || !form.content.trim()}
@@ -49,6 +71,12 @@ export function SongEditorPage() {
         {error && (
           <div className="alert alert-error">
             <span>{error}</span>
+          </div>
+        )}
+
+        {exportError && (
+          <div className="alert alert-error">
+            <span>{exportError}</span>
           </div>
         )}
 

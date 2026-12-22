@@ -1,5 +1,5 @@
 import type { ParseResult } from 'shared';
-import { ChordDiagram } from './ChordDiagram';
+import { ChordDiagram } from '../chord-diagram';
 
 interface Props {
   preview: ParseResult;

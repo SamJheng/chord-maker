@@ -1,2 +1,2 @@
-export * from './lib/ChordDiagram';
-export * from './lib/ChordProPreview';
+export * from './lib/chord-diagram';
+export * from './lib/chord-pro-preview';

@@ -14,6 +14,7 @@ const EMPTY_FORM: CreateSongDto = {
 export function useSongEditor(id?: string) {
   const [form, setForm] = useState<CreateSongDto>(EMPTY_FORM);
   const [preview, setPreview] = useState<ParseResult | null>(null);
+  const [previewPending, setPreviewPending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,14 +40,27 @@ export function useSongEditor(id?: string) {
 
   // content 變更時延遲 400ms 呼叫預覽
   useEffect(() => {
-    if (!form.content.trim()) { setPreview(null); return; }
+    if (!form.content.trim()) {
+      setPreview(null);
+      setPreviewPending(false);
+      return;
+    }
+    let cancelled = false;
+    setPreviewPending(true);
     if (previewTimer.current) clearTimeout(previewTimer.current);
     previewTimer.current = setTimeout(async () => {
       try {
-        setPreview(await parseChordPro(form.content));
+        const result = await parseChordPro(form.content);
+        if (!cancelled) setPreview(result);
       } catch { /* 預覽失敗靜默忽略 */ }
+      finally {
+        if (!cancelled) setPreviewPending(false);
+      }
     }, 400);
-    return () => { if (previewTimer.current) clearTimeout(previewTimer.current); };
+    return () => {
+      cancelled = true;
+      if (previewTimer.current) clearTimeout(previewTimer.current);
+    };
   }, [form.content]);
 
   const setField = useCallback(
@@ -71,5 +85,5 @@ export function useSongEditor(id?: string) {
     }
   }, [id, form]);
 
-  return { form, setField, preview, loading, saving, error, save };
+  return { form, setField, preview, previewPending, loading, saving, error, save };
 }
