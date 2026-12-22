@@ -1,9 +1,17 @@
-import type { Song, SongSummary, CreateSongDto, UpdateSongDto } from 'shared';
+import type {
+  Song,
+  SongSummary,
+  CreateSongDto,
+  UpdateSongDto,
+  ListSongsQuery,
+} from 'shared';
 import { apiClient } from './client';
 
-/** 取得所有歌譜（精簡版，不含 content） */
-export async function getSongs(): Promise<SongSummary[]> {
-  const { data } = await apiClient.get<SongSummary[]>('/songs');
+/** 取得歌譜列表（精簡版，不含 content） */
+export async function getSongs(
+  params: ListSongsQuery = {},
+): Promise<SongSummary[]> {
+  const { data } = await apiClient.get<SongSummary[]>('/songs', { params });
   return data;
 }
 
