@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @plugin "flyonui";
 
-/* ChordSheetJS 和弦譜樣式 */
+/* ChordSheetJS 和弦譜樣式：跟隨 FlyonUI 主題色，避免淺色/深色對比不足 */
 .chord-sheet .row {
   display: flex;
   flex-wrap: wrap;
@@ -14,17 +14,106 @@
 }
 
 .chord-sheet .chord {
-  color: #60a5fa; /* blue-400 */
+  color: var(--color-primary, #2563eb);
   font-weight: 600;
   min-height: 1.4rem;
   white-space: pre;
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+
+.chord-sheet .chord.has-diagram:hover,
+.chord-sheet .chord.is-selected {
+  background: color-mix(in oklab, var(--color-primary, #2563eb) 18%, transparent);
+}
+
+.chord-diagram-strip {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 0.25rem;
+  background: var(--color-base-100, #ffffff);
+}
+
+.chord-diagram-strip-list {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.chord-diagram-chip {
+  flex: 0 0 auto;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.chord-diagram-chip.is-selected {
+  border-color: var(--color-primary, #2563eb);
+  background: color-mix(in oklab, var(--color-primary, #2563eb) 12%, transparent);
 }
 
 .chord-sheet .lyrics {
-  color: #ffffff;
+  color: var(--color-base-content, #1f2937);
   white-space: pre;
 }
 
 .chord-sheet .paragraph {
   margin-bottom: 1.5rem;
+}
+
+.chord-sheet h1.title,
+h1.title {
+  display: none;
+}
+
+.chord-sheet .comment,
+.chord-sheet h3,
+.comment {
+  color: color-mix(in oklab, var(--color-base-content, #1f2937) 70%, transparent);
+  font-style: italic;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.chord-sheet .label,
+.label {
+  color: var(--color-base-content, #1f2937);
+  font-weight: 700;
+  margin: 0.85rem 0 0.35rem;
+}
+
+.play-sheet {
+  font-size: 1rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-root {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .print-root .card {
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .chord-sheet .lyrics,
+  .chord-sheet .label,
+  .label {
+    color: #111111 !important;
+  }
+
+  .chord-sheet .chord {
+    color: #1d4ed8 !important;
+  }
 }

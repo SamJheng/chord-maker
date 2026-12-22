@@ -1,15 +1,15 @@
 import type { DiagramPalette } from './chordDiagram.types';
 
 export const SCREEN_PALETTE: DiagramPalette = {
-  label: '#ffffff',
-  mute: '#ffffff',
-  openStroke: '#ffffff',
-  nut: 'rgba(255,255,255,0.9)',
-  fretLabel: '#ffffff',
-  fretLine: 'rgba(255,255,255,0.3)',
-  stringLine: 'rgba(255,255,255,0.5)',
-  dot: '#222',
-  finger: 'white',
+  label: 'var(--color-base-content, #111111)',
+  mute: 'var(--color-base-content, #111111)',
+  openStroke: 'var(--color-base-content, #111111)',
+  nut: 'var(--color-base-content, #111111)',
+  fretLabel: 'var(--color-base-content, #333333)',
+  fretLine: 'color-mix(in oklab, var(--color-base-content, #111111) 35%, transparent)',
+  stringLine: 'color-mix(in oklab, var(--color-base-content, #111111) 70%, transparent)',
+  dot: 'var(--color-base-content, #111111)',
+  finger: 'var(--color-base-100, #ffffff)',
 };
 
 export const PRINT_PALETTE: DiagramPalette = {

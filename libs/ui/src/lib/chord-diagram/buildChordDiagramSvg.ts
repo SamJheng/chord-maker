@@ -3,9 +3,7 @@ import {
   DR,
   FRETS,
   FS,
-  GRID_H,
   GRID_W,
-  H,
   ML,
   MT,
   PRINT_PALETTE,
@@ -24,6 +22,12 @@ export function buildChordDiagramSvg(
   const palette = theme === 'print' ? PRINT_PALETTE : SCREEN_PALETTE;
   const hasNut = baseFret === 1;
   const gridTop = MT + (hasNut ? 4 : 0); // nut 佔 4px
+  const fretCount = Math.max(
+    FRETS,
+    ...frets.map((fret) => (typeof fret === 'number' ? fret : 0)),
+  );
+  const gridHeight = fretCount * FS;
+  const svgHeight = MT + gridHeight + 12;
   const parts: string[] = [];
 
   // 和弦名稱
@@ -32,7 +36,7 @@ export function buildChordDiagramSvg(
   // 空弦 / 悶音標記（在格架正上方）
   frets.forEach((fret, i) => {
     const x = ML + i * SS;
-    if (fret === 'x') {
+    if (isMutedFret(fret)) {
       parts.push(text(x, MT - 5, '✕', 'middle', 10, false, palette.mute));
     } else if (fret === 0) {
       parts.push(
@@ -54,7 +58,7 @@ export function buildChordDiagramSvg(
   }
 
   // 品格橫線
-  for (let f = 0; f <= FRETS; f++) {
+  for (let f = 0; f <= fretCount; f++) {
     const y = gridTop + f * FS;
     parts.push(
       `<line x1="${ML}" y1="${y}" x2="${ML + GRID_W}" y2="${y}" stroke="${palette.fretLine}" stroke-width="${f === 0 && !hasNut ? 1.5 : 1}"/>`,
@@ -65,7 +69,7 @@ export function buildChordDiagramSvg(
   for (let s = 0; s < STRINGS; s++) {
     const x = ML + s * SS;
     parts.push(
-      `<line x1="${x}" y1="${gridTop}" x2="${x}" y2="${gridTop + GRID_H}" stroke="${palette.stringLine}" stroke-width="1.2"/>`,
+      `<line x1="${x}" y1="${gridTop}" x2="${x}" y2="${gridTop + gridHeight}" stroke="${palette.stringLine}" stroke-width="1.2"/>`,
     );
   }
 
@@ -85,7 +89,7 @@ export function buildChordDiagramSvg(
 
   // 按點（一般音符）
   frets.forEach((fret, i) => {
-    if (fret === 'x' || fret === 0) return;
+    if (isMutedFret(fret) || fret === 0) return;
     const finger = fingers[i] ?? 0;
     // 屬於橫按的按點不重複畫
     if (
@@ -98,14 +102,18 @@ export function buildChordDiagramSvg(
       return;
     }
     const cx = ML + i * SS;
-    const cy = gridTop + (fret - 0.5) * FS;
+    const cy = gridTop + (Number(fret) - 0.5) * FS;
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${DR}" fill="${palette.dot}"/>`);
     if (finger > 0) {
       parts.push(text(cx, cy + 4, String(finger), 'middle', 8, false, palette.finger));
     }
   });
 
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+  return `<svg width="${W}" height="${svgHeight}" viewBox="0 0 ${W} ${svgHeight}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
+function isMutedFret(fret: number | string): boolean {
+  return fret === 'x' || fret === 'N' || fret === '-1' || fret === -1;
 }
 
 function detectBarre(
@@ -116,7 +124,7 @@ function detectBarre(
   const map = new Map<number, { fret: number; strings: number[] }>();
 
   frets.forEach((fret, i) => {
-    if (fret === 'x' || fret === 0) return;
+    if (isMutedFret(fret) || fret === 0) return;
     const finger = fingers[i];
     if (!finger) return;
     if (!map.has(finger)) map.set(finger, { fret: fret as number, strings: [] });
