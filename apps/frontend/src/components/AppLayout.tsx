@@ -18,6 +18,9 @@ export function AppLayout() {
             <NavLink to="/chordpro" className={linkClass}>
               解析工具
             </NavLink>
+            <NavLink to="/settings" className={linkClass}>
+              設定
+            </NavLink>
           </nav>
           <div className="flex-1" />
           <NavLink to="/songs/new" className="btn btn-primary btn-sm">

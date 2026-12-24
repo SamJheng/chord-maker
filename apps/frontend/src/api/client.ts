@@ -16,10 +16,24 @@ export const apiClient = axios.create({
 apiClient.interceptors.response.use(
   (res) => res,
   (error) => {
-    const message =
-      error.response?.data?.message ??
-      error.message ??
-      '發生未知錯誤';
-    return Promise.reject(new Error(Array.isArray(message) ? message.join('、') : message));
+    if (axios.isCancel(error) || error?.code === 'ERR_CANCELED') {
+      return Promise.reject(error);
+    }
+    return Promise.reject(new Error(readApiErrorMessage(error)));
   },
 );
+
+function readApiErrorMessage(error: {
+  response?: { data?: { message?: unknown } };
+  message?: string;
+}): string {
+  const message = error.response?.data?.message;
+  if (typeof message === 'string' && message.trim()) return message;
+  if (Array.isArray(message)) return message.join('、');
+  if (message && typeof message === 'object' && 'message' in message) {
+    const nested = (message as { message?: unknown }).message;
+    if (typeof nested === 'string' && nested.trim()) return nested;
+    if (Array.isArray(nested)) return nested.join('、');
+  }
+  return error.message || '發生未知錯誤';
+}

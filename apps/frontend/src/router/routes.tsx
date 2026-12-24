@@ -3,6 +3,7 @@ import { AppLayout } from '../components/AppLayout';
 import {
   ChordProPage,
   NotFoundPage,
+  SettingsPage,
   SongEditorPage,
   SongPlayPage,
   SongsPage,
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { path: 'songs/:id', element: <SongPlayPage /> },
       { path: 'songs/:id/edit', element: <SongEditorPage /> },
       { path: 'chordpro', element: <ChordProPage /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
