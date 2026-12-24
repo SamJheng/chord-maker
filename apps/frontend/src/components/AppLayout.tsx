@@ -1,4 +1,11 @@
+import { Moon, Sun } from 'lucide-react';
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import {
+  getPreferredTheme,
+  saveTheme,
+  type ThemeMode,
+} from '../utils/theme';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `btn btn-sm ${isActive ? 'btn-primary' : 'btn-ghost'}`;
@@ -6,6 +13,13 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const location = useLocation();
   const isAiChat = location.pathname === '/songs/ai';
+  const [theme, setTheme] = useState<ThemeMode>(() => getPreferredTheme());
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(next);
+    setTheme(next);
+  };
 
   return (
     <div
@@ -33,6 +47,18 @@ export function AppLayout() {
             </NavLink>
           </nav>
           <div className="flex-1" />
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm btn-square"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? '切換為亮色主題' : '切換為暗色主題'}
+          >
+            {theme === 'dark' ? (
+              <Sun className="size-4" aria-hidden="true" />
+            ) : (
+              <Moon className="size-4" aria-hidden="true" />
+            )}
+          </button>
           <NavLink to="/songs/new" className="btn btn-primary btn-sm">
             + 新增歌譜
           </NavLink>
