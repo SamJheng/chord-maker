@@ -5,7 +5,7 @@ import {
   AI_PROVIDERS,
   type AiProvider,
 } from 'shared';
-import { Thread } from '@/components/thread.aui';
+import { Thread } from '@/components/assistant-ui/thread.aui';
 import { ChordMakerRuntimeProvider } from '../components/ai/ChordMakerRuntimeProvider';
 import { isProviderReady, loadAiSettings } from '../utils/aiSettings';
 

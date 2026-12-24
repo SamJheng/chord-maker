@@ -1,7 +1,7 @@
 "use client";
 
 import { useAui, useAuiState } from "@assistant-ui/react";
-import { useAttachmentSrc } from "@/hooks/use-attachment-src";
+import { useAttachmentSrc } from "@/components/assistant-ui/hooks/use-attachment-src";
 
 export function useAttachmentState() {
   const aui = useAui();

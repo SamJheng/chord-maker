@@ -4,31 +4,31 @@ import {
   ComposerAddAttachment,
   ComposerAttachments,
   UserMessageAttachments,
-} from "@/components/attachment.aui";
-import { File, getFileHref } from "@/components/file";
-import { ThreadFollowupSuggestions } from "@/components/follow-up-suggestions.aui";
-import { Image as MessageImage } from "@/components/image";
-import { MarkdownText } from "@/components/markdown-text";
+} from "@/components/assistant-ui/attachment.aui";
+import { File, getFileHref } from "@/components/assistant-ui/file";
+import { ThreadFollowupSuggestions } from "@/components/assistant-ui/follow-up-suggestions.aui";
+import { Image as MessageImage } from "@/components/assistant-ui/image";
+import { MarkdownText } from "@/components/assistant-ui/markdown-text";
 import {
   Reasoning,
   ReasoningContent,
   ReasoningRoot,
   ReasoningText,
   ReasoningTrigger,
-} from "@/components/reasoning.aui";
+} from "@/components/assistant-ui/reasoning.aui";
 import {
   getToolCallOutcome,
   ToolFallback,
-} from "@/components/tool-fallback.aui";
+} from "@/components/assistant-ui/tool-fallback.aui";
 import {
   ToolGroupContent,
   ToolGroupRoot,
   ToolGroupTrigger,
-} from "@/components/tool-group.aui";
-import { TooltipIconButton } from "@/components/tooltip-icon-button";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+} from "@/components/assistant-ui/tool-group.aui";
+import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
+import { Button } from "@/components/assistant-ui/ui/button";
+import { Skeleton } from "@/components/assistant-ui/ui/skeleton";
+import { cn } from "@/components/assistant-ui/lib/utils";
 import {
   ActionBarMorePrimitive,
   ActionBarPrimitive,

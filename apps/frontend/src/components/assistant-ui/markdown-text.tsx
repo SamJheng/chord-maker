@@ -21,9 +21,9 @@ import {
 import type { TextMessagePartProps } from "@assistant-ui/react";
 import { CheckIcon, CopyIcon, ImageIcon } from "lucide-react";
 
-import { TooltipIconButton } from "@/components/tooltip-icon-button";
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
-import { cn } from "@/lib/utils";
+import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
+import { useCopyToClipboard } from "@/components/assistant-ui/hooks/use-copy-to-clipboard";
+import { cn } from "@/components/assistant-ui/lib/utils";
 import { canPreload, hostOf } from "./href";
 
 type MarkdownTextProps = Partial<TextMessagePartProps> & {

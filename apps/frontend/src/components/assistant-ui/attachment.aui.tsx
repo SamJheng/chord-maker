@@ -7,18 +7,18 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/assistant-ui/ui/tooltip";
 import {
   Dialog,
   DialogTitle,
   DialogContent,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/assistant-ui/ui/dialog";
 import {
   Avatar,
   AvatarImage,
   AvatarFallback,
-} from "@/components/ui/avatar";
+} from "@/components/assistant-ui/ui/avatar";
 import * as Shared from "./attachment.shared";
 
 const primitives = {

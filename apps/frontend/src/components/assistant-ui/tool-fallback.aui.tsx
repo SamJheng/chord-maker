@@ -30,14 +30,14 @@ import {
   type ToolCallMessagePartStatus,
   type ToolCallMessagePartComponent,
 } from "@assistant-ui/react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/assistant-ui/lib/utils";
 import {
   CollapsibleRoot as Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./collapsible-root";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/assistant-ui/ui/button";
+import { Textarea } from "@/components/assistant-ui/ui/textarea";
 
 const ANIMATION_DURATION = 200;
 

@@ -20,9 +20,9 @@ import {
   ComposerPrimitive,
   MessagePrimitive,
 } from "@assistant-ui/react";
-import { TooltipIconButton } from "@/components/tooltip-icon-button";
+import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import { useAttachmentState } from "./attachment-state";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/assistant-ui/lib/utils";
 
 type Container = FC<{ children: ReactNode; className?: string }>;
 type RenderTrigger = (child: ReactElement) => ReactElement;
