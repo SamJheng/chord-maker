@@ -1,5 +1,44 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "tw-shimmer";
 @plugin "flyonui";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-primary-foreground: var(--primary-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --background: var(--color-base-100);
+  --foreground: var(--color-base-content);
+  --card: var(--color-base-100);
+  --card-foreground: var(--color-base-content);
+  --popover: var(--color-base-100);
+  --popover-foreground: var(--color-base-content);
+  --muted: var(--color-base-200);
+  --muted-foreground: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+  --border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  --input: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  --ring: var(--color-primary);
+  --destructive: var(--color-error);
+  --primary-foreground: var(--color-primary-content);
+  --radius: 0.75rem;
+}
 
 /* ChordSheetJS 和弦譜樣式：跟隨 FlyonUI 主題色，避免淺色/深色對比不足 */
 .chord-sheet .row {
@@ -88,6 +127,20 @@ h1.title {
   font-size: 1rem;
 }
 
+.ai-chat-shell {
+  height: 100%;
+  min-height: 0;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}
+
+.ai-chat-shell[data-ready='false'] .aui-composer-root,
+.ai-chat-shell[data-ready='false'] .aui-thread-welcome-suggestions,
+.ai-chat-shell[data-ready='false'] .aui-thread-followup-suggestions {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -115,5 +168,28 @@ h1.title {
 
   .chord-sheet .chord {
     color: #1d4ed8 !important;
+  }
+}
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+@theme inline {
+  @keyframes collapsible-down {
+  from {
+    height: 0;
+    }
+  to {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  to {
+    height: 0;
+    }
   }
 }

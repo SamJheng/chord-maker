@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import {
+  AiChatPage,
   ChordProPage,
   NotFoundPage,
   SettingsPage,
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <SongsPage /> },
       { path: 'songs', element: <SongsPage /> },
       { path: 'songs/new', element: <SongEditorPage /> },
+      { path: 'songs/ai', element: <AiChatPage /> },
       { path: 'songs/:id', element: <SongPlayPage /> },
       { path: 'songs/:id/edit', element: <SongEditorPage /> },
       { path: 'chordpro', element: <ChordProPage /> },

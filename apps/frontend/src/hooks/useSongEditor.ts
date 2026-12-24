@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CreateSongDto } from 'shared';
 import { getSong, createSong, updateSong } from '../api';
 import { parseChordPro, type ParseResult } from '../api';
+import { consumeAiDraft } from '../utils/aiDraft';
 
 const EMPTY_FORM: CreateSongDto = {
   title: '',
@@ -23,7 +24,20 @@ export function useSongEditor(id?: string) {
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      const draft = consumeAiDraft();
+      if (draft) {
+        setForm({
+          title: draft.title,
+          artist: draft.artist ?? '',
+          key: draft.key ?? '',
+          bpm: draft.bpm,
+          content: draft.content,
+        });
+        setDirty(true);
+      }
+      return;
+    }
     setLoading(true);
     getSong(id)
       .then((song) => {
