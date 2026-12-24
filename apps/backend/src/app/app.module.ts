@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { DatabaseModule } from '../database/database.module';
 import { ChordProModule } from '../chordpro/chordpro.module';
 import { SongsModule } from '../songs/songs.module';
+import { AiModule } from '../ai/ai.module';
 import { LoggerModule, LoggerProviders } from '../logger';
 
 @Module({
@@ -25,6 +26,9 @@ import { LoggerModule, LoggerProviders } from '../logger';
 
     // 歌譜 CRUD 模組
     SongsModule,
+
+    // AI 對話與 ChordPro 草稿
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService, ...LoggerProviders],
