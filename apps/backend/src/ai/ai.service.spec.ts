@@ -116,4 +116,31 @@ describe('AiService', () => {
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('長對話截斷後仍以 user 開頭再送給供應商', async () => {
+    grok.complete.mockResolvedValue(
+      `已配好建議和弦。\n\n\`\`\`chordpro\n${VALID_CHORDPRO}\n\`\`\``,
+    );
+
+    // 9 則交錯訊息、最後是 user：naive slice(-8) 會從 assistant 開始
+    const messages = Array.from({ length: 9 }, (_, index) => ({
+      role: (index % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `msg-${index}`,
+    }));
+
+    await service.chat({
+      provider: 'grok',
+      model: 'grok-4',
+      apiKey: 'secret-key',
+      messages,
+    });
+
+    const sent = grok.complete.mock.calls[0][0].messages as Array<{
+      role: string;
+      content: string;
+    }>;
+    expect(sent[0]?.role).toBe('user');
+    expect(sent.length).toBeLessThanOrEqual(8);
+    expect(sent.at(-1)?.role).toBe('user');
+  });
 });

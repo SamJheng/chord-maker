@@ -1,11 +1,15 @@
-export const AI_MAX_ATTACHMENTS = 3;
-export const AI_MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
-export const AI_MAX_PDF_PAGES = 8;
-export const AI_MAX_MESSAGES = 16;
-export const AI_HISTORY_LIMIT = 8;
-export const AI_MAX_MESSAGE_CHARS = 20_000;
-export const AI_REQUEST_TIMEOUT_MS = 60_000;
-export const AI_MIN_PDF_TEXT_CHARS = 40;
+export {
+  AI_HISTORY_LIMIT,
+  AI_JSON_BODY_LIMIT,
+  AI_JSON_BODY_LIMIT_MB,
+  AI_MAX_ATTACHMENT_BYTES,
+  AI_MAX_ATTACHMENTS,
+  AI_MAX_MESSAGE_CHARS,
+  AI_MAX_MESSAGES,
+  AI_MAX_PDF_PAGES,
+  AI_MIN_PDF_TEXT_CHARS,
+  AI_REQUEST_TIMEOUT_MS,
+} from 'shared';
 
 export const AI_ALLOWED_MIME_TYPES = [
   'application/pdf',

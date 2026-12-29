@@ -12,7 +12,7 @@ export class GeminiProvider implements AiProviderClient {
   async complete(input: AiCompleteInput): Promise<string> {
     const url =
       `https://generativelanguage.googleapis.com/v1beta/models/` +
-      `${encodeURIComponent(input.model)}:generateContent?key=${encodeURIComponent(input.apiKey)}`;
+      `${encodeURIComponent(input.model)}:generateContent`;
 
     const payload = {
       systemInstruction: { parts: [{ text: input.system }] },
@@ -24,7 +24,12 @@ export class GeminiProvider implements AiProviderClient {
       generationConfig: { temperature: 0.4 },
     };
 
-    const result = await postJson(url, {}, payload, input.apiKey);
+    const result = await postJson(
+      url,
+      { 'x-goog-api-key': input.apiKey },
+      payload,
+      input.apiKey,
+    );
     const content = readGeminiContent(result);
     if (!content) {
       throw new BadRequestException('Gemini 沒有回傳內容');

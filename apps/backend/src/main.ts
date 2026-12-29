@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
+import { AI_JSON_BODY_LIMIT } from 'shared';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
@@ -13,7 +14,8 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
 
   app.setGlobalPrefix('api');
-  app.useBodyParser('json', { limit: '15mb' });
+  // Sized from AI attachment limits so allowed base64 uploads are not rejected with 413
+  app.useBodyParser('json', { limit: AI_JSON_BODY_LIMIT });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   const port = process.env.PORT || 3000;
