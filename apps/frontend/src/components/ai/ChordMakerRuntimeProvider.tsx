@@ -10,6 +10,7 @@ import {
 } from '@assistant-ui/react';
 import {
   AI_PROVIDER_LABELS,
+  limitAiChatHistory,
   type AiAttachmentPayload,
   type AiChatMessage,
   type AiProvider,
@@ -60,7 +61,7 @@ export function ChordMakerRuntimeProvider({ provider, children }: Props) {
           );
         }
 
-        const chatMessages = toAiMessages(messages);
+        const chatMessages = limitAiChatHistory(toAiMessages(messages));
         if (chatMessages.length === 0 || chatMessages.at(-1)?.role !== 'user') {
           throw new Error('請先輸入訊息');
         }

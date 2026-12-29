@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   AI_PROVIDER_MODELS,
+  limitAiChatHistory,
   providerRequiresApiKey,
   providerUsesNativePdf,
   type AiChatMessage,
@@ -12,7 +13,6 @@ import {
 import { ChordProService } from '../chordpro/chordpro.service';
 import {
   AI_ALLOWED_MIME_TYPES,
-  AI_HISTORY_LIMIT,
   AI_MAX_ATTACHMENT_BYTES,
   AI_MAX_ATTACHMENTS,
 } from './ai.constants';
@@ -194,8 +194,7 @@ export class AiService {
   }
 
   private limitHistory(messages: AiChatMessage[]): AiChatMessage[] {
-    if (messages.length <= AI_HISTORY_LIMIT) return messages;
-    return messages.slice(-AI_HISTORY_LIMIT);
+    return limitAiChatHistory(messages);
   }
 
   private injectContext(
