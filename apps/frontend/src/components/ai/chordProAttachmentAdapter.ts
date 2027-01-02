@@ -4,23 +4,23 @@ import {
   type CompleteAttachment,
   type PendingAttachment,
 } from '@assistant-ui/react';
-import type { AiAttachmentPayload } from 'shared';
+import { AI_MAX_ATTACHMENTS, type AiAttachmentPayload } from 'shared';
 import { extractAiAttachment } from '../../api';
 import { fileToBase64, guessMimeType } from '../../utils/filePayload';
 
 const ACCEPT =
   '.pdf,application/pdf,image/jpeg,image/png,image/webp,image/gif';
-const MAX_ATTACHMENTS = 3;
 
 export class ChordProAttachmentAdapter implements AttachmentAdapter {
   public accept = ACCEPT;
-  private readonly pendingIds = new Set<string>();
+  /** Composer attachments not yet sent; retained when pruning payloads. */
+  public readonly pendingIds = new Set<string>();
 
   constructor(private readonly payloads: Map<string, AiAttachmentPayload>) {}
 
   public async add(state: { file: File }): Promise<PendingAttachment> {
-    if (this.pendingIds.size >= MAX_ATTACHMENTS) {
-      throw new Error('一次最多附加 3 個檔案');
+    if (this.pendingIds.size >= AI_MAX_ATTACHMENTS) {
+      throw new Error(`一次最多附加 ${AI_MAX_ATTACHMENTS} 個檔案`);
     }
 
     const mimeType = guessMimeType(state.file);

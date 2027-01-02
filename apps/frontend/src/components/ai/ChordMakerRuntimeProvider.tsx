@@ -10,7 +10,9 @@ import {
 } from '@assistant-ui/react';
 import {
   AI_PROVIDER_LABELS,
+  collectAiAttachmentsForRequest,
   limitAiChatHistory,
+  pruneAttachmentPayloads,
   type AiAttachmentPayload,
   type AiChatMessage,
   type AiProvider,
@@ -44,6 +46,7 @@ export function ChordMakerRuntimeProvider({ provider, children }: Props) {
   const providerRef = useRef(provider);
   const draftRef = useRef('');
   const payloadsRef = useRef(new Map<string, AiAttachmentPayload>());
+  const attachmentAdapterRef = useRef<ChordProAttachmentAdapter | null>(null);
   providerRef.current = provider;
 
   const adapter = useMemo<ChatModelAdapter>(
@@ -66,9 +69,8 @@ export function ChordMakerRuntimeProvider({ provider, children }: Props) {
           throw new Error('請先輸入訊息');
         }
 
-        const lastUser = [...messages].reverse().find((item) => item.role === 'user');
-        const attachments = collectAttachments(
-          lastUser,
+        const attachments = collectAiAttachmentsForRequest(
+          messages,
           payloadsRef.current,
         );
         const draft = latestDraft(messages) || draftRef.current || undefined;
@@ -93,13 +95,11 @@ export function ChordMakerRuntimeProvider({ provider, children }: Props) {
             draftRef.current = result.chordpro;
           }
 
-          for (const attachment of attachments) {
-            for (const [id, payload] of payloadsRef.current) {
-              if (payload.filename === attachment.filename) {
-                payloadsRef.current.delete(id);
-              }
-            }
-          }
+          pruneAttachmentPayloads(
+            messages,
+            payloadsRef.current,
+            attachmentAdapterRef.current?.pendingIds ?? new Set(),
+          );
 
           return {
             content: [
@@ -128,10 +128,11 @@ export function ChordMakerRuntimeProvider({ provider, children }: Props) {
     [],
   );
 
-  const attachmentAdapter = useMemo(
-    () => new ChordProAttachmentAdapter(payloadsRef.current),
-    [],
-  );
+  const attachmentAdapter = useMemo(() => {
+    const instance = new ChordProAttachmentAdapter(payloadsRef.current);
+    attachmentAdapterRef.current = instance;
+    return instance;
+  }, []);
 
   const runtime = useLocalRuntime(adapter, {
     adapters: { attachments: attachmentAdapter },
@@ -167,17 +168,6 @@ function toAiMessages(messages: readonly ThreadMessage[]): AiChatMessage[] {
       text || (hasAttachments ? '請根據附件產生 ChordPro' : '');
     if (!content) return [];
     return [{ role: message.role, content }];
-  });
-}
-
-function collectAttachments(
-  message: ThreadMessage | undefined,
-  payloads: Map<string, AiAttachmentPayload>,
-): AiAttachmentPayload[] {
-  if (!message || message.role !== 'user') return [];
-  return message.attachments.flatMap((attachment) => {
-    const payload = payloads.get(attachment.id);
-    return payload ? [payload] : [];
   });
 }
 
